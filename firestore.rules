@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsCouple(coupleId) {
+      return request.auth != null && request.auth.uid == coupleId;
+    }
+
+    // One Firebase Auth account represents one couple. Both partners sign in
+    // with that shared account; no client can choose another couple's UID.
+    match /couples/{coupleId} {
+      allow read, create, update: if ownsCouple(coupleId);
+      allow delete: if false;
+
+      match /places/{placeId} {
+        allow read: if ownsCouple(coupleId);
+        allow create: if ownsCouple(coupleId)
+          && request.resource.data.sourceUrl is string
+          && request.resource.data.sourceUrl.size() <= 2048;
+        allow update: if ownsCouple(coupleId)
+          && request.resource.data.sourceUrl == resource.data.sourceUrl;
+        allow delete: if ownsCouple(coupleId);
+      }
+    }
+  }
+}
