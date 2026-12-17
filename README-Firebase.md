@@ -1,26 +1,30 @@
-# HARO 장소 지도 — 계정·저장·배포
+# HARO 커플 지도 — 배포 및 보안 상태
 
-## 서비스 동작
-- 모든 커플이 가입해 사용할 수 있습니다.
-- 커플마다 이메일/비밀번호 계정 하나를 만들고, 두 사람이 같은 계정으로 로그인합니다.
-- 게시물 링크를 앱에 넣으면 Cloud Function이 링크를 먼저 Firestore에 저장한 뒤 공개 메타데이터에서 장소 정보를 추출합니다. 추출에 실패해도 원본 링크는 보존하고, 앱에서 위치를 직접 보정할 수 있습니다.
-- 저장된 장소는 해당 커플 UID의 Firestore 경로에만 기록됩니다. 최근 7일간 저장한 장소의 지역 빈도를 집계해 가장 많이 저장된 지역을 주말 추천으로 보여줍니다.
-- 위치가 없는 장소는 지도 마커를 만들지 않고, 리스트에서 지역/주소를 보정할 수 있게 합니다.
+## 배포 주소
+- GitHub Pages: https://seoyunha87-arch.github.io/haro-couple-map/
+- 코드 저장소: https://github.com/seoyunha87-arch/haro-couple-map
 
-## 현재 상태
-- 공개 페이지: https://seoyunha87-arch.github.io/haro-couple-map/
-- 홈페이지의 탭·빈 시작 상태는 작동합니다.
-- 링크/로그인/공간 설정 화면과 Cloud Functions/Firestore 코드는 준비 중이며, 배포된 Firebase 프로젝트가 아직 없습니다.
-- Firebase Console 접속 시 Google 계정에서 MFA 사용 설정을 요구해 프로젝트 생성이 막혔습니다. 따라서 현재 로그인·클라우드 저장·기기간 동기화는 작동하지 않습니다. Firebase 연결 전 입력 링크는 경고와 함께 현재 브라우저에만 임시 저장됩니다.
+## 현재 확인된 항목
+- Firebase 프로젝트 `haro-couple-map`은 Spark 무료 요금제입니다.
+- Firebase 웹 앱 설정을 연결했고, GitHub Pages 도메인을 Authentication 승인 도메인에 추가했습니다.
+- 이메일/비밀번호 로그인 화면이 공개 사이트에서 열리는 것을 확인했습니다.
+- 지도는 Leaflet과 OpenStreetMap을 사용하며 API 키가 필요하지 않습니다.
+- 지도/위시리스트/다녀온 곳 메뉴 클릭 상태 전환을 공개 사이트에서 확인했습니다.
+- 데모 장소와 임의 사용자 이름 없이 빈 상태로 시작합니다.
+- 로그인 전 저장은 현재 브라우저에만 보관됩니다. 같은 커플 이메일로 로그인한 뒤 저장해야 Firestore에 동기화됩니다.
+- Firebase Firestore 경로는 `couples/{Firebase Auth UID}/places`이며, UID 소유자만 해당 경로에 접근하도록 설정되어 있습니다.
 
-## Firebase 설정 및 배포 후속
-1. Firebase Console에서 Google 계정 MFA 설정을 완료하고 HARO 프로젝트를 생성합니다.
-2. Authentication에서 이메일/비밀번호 제공자를 활성화합니다. 커플 두 사람이 같은 계정을 각 기기에서 사용합니다.
-3. Firestore를 만들고 이 저장소의 `firestore.rules`를 배포합니다.
-4. Firebase 웹 앱 설정값으로 `github-pages/firebase-config.js`의 null을 채웁니다. 웹 설정은 공개 식별값이며, 비밀 서비스 계정 키를 브라우저에 넣지 않습니다.
-5. `OPENAI_API_KEY`를 Functions secret으로 설정합니다. 이 함수는 링크 저장에 OpenAI API를 호출할 수 있어 API 사용료가 발생할 수 있습니다. 사용 한도와 결제 계정 설정은 대표님이 확인해야 합니다.
-6. Firebase CLI 및 Node.js 22 환경에서 `functions` 의존성을 설치하고 빌드한 뒤 Functions, Firestore rules를 배포합니다. Firebase Functions 배포에 결제 플랜 연결이 요구되면 비용 조건 확인 전에는 진행하지 않습니다.
-7. GitHub Pages를 갱신하고, 두 휴대폰에서 같은 커플 계정으로 로그인해 장소 저장과 7일 지역 집계를 확인합니다.
+## 실제 사용 방법
+1. 공개 사이트에서 `커플 코드 로그인`을 누릅니다.
+2. 두 분만 쓰는 전용 이메일로 계정을 한 번 만들고, 두 기기에서 같은 이메일과 비밀번호로 로그인합니다.
+3. 장소 저장 화면에 URL과 장소명 또는 지역을 입력해 저장합니다. 장소 이름/주소는 현재 직접 입력하는 무료 흐름이며, 주소 좌표 변환은 OpenStreetMap Nominatim을 사용합니다.
+4. 다른 기기에서 같은 계정으로 로그인해 저장된 장소가 나타나는지 확인합니다.
 
-## 개인정보와 데이터
-Firebase가 연결되기 전 장소는 로컬 임시 데이터라 기기 간 공유되지 않습니다. 실제 로그인 및 Firestore Rules를 배포하기 전까지 실제 사적인 장소 기록은 입력하지 않는 편이 안전합니다. Instagram은 로그인/비공개/차단 설정 때문에 게시물 메타데이터를 못 가져올 수 있습니다. 그런 경우 URL은 남고 위치를 직접 보정해야 합니다.
+계정 생성과 실제 두 기기 동기화는 대표님 비밀번호 입력 및 두 번째 기기가 필요하므로 이 환경에서 대신 완료하지 않았습니다. 비밀번호를 채팅에 보내지 마세요.
+
+## 기능 및 보안 범위
+- OpenAI 자동 링크 분석 및 서버 함수는 현재 배포되어 있지 않습니다. Instagram/YouTube 링크의 장소 자동 판별은 아직 동작하지 않으며, 링크만으로는 지역/좌표를 추론하지 않습니다.
+- Firebase 웹 설정은 웹 앱 식별용 공개 설정입니다. Firebase Admin 비밀키나 OpenAI API 키는 저장소에 넣지 않습니다.
+- 커플 데이터 분리는 공유 코드가 아니라 Firebase Auth UID에 기반합니다. 로그인 정보를 두 사람이 공유하는 방식이므로 비밀번호 재사용을 피하고 전용 이메일과 길고 고유한 비밀번호를 사용하세요.
+- Firebase Auth의 SMS 다중 인증은 현재 무료 Spark 설정에서 활성화하지 않았습니다. Google 계정 2단계 인증은 Firebase 로그인 자체에 적용되지 않습니다.
+- 현재 UI는 사진 업로드/체크인 사진 보관 흐름이 완성되지 않았습니다. Firebase Storage 업로드 설정 및 접근 규칙 배포 전에는 사진 첨부를 사용하지 마세요.
